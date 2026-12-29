@@ -636,6 +636,20 @@
   #fMov .cats button{gap:3px;padding:6px 2px}
   .teclado button{min-height:42px}
   #chFuente{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #plan{margin-top:10px;display:grid;gap:10px}
+  #plan .mov>strong{white-space:nowrap}
+  #paso1{display:grid;gap:10px}
+  #paso2 h3{font-size:.8rem;color:var(--m);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.06em}
+  .fplan{display:grid;grid-template-columns:22px minmax(0,1fr) 108px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .fplan input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:20px;height:20px;min-height:0;padding:0;accent-color:var(--marca)}
+  .fplan input[type=text]{padding:8px;min-height:40px;text-align:right;font-weight:700}
+  .fplan input:disabled{opacity:.35}
+  .fplan>strong{text-align:right}
+  .dos{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
+  .dos button.sec{width:100%}
+  button.grande,button.sec.grande{width:100%;min-height:48px;font-size:.95rem;background:linear-gradient(135deg,var(--marca-clara),var(--marca-oscura));color:var(--sobre);border:0;font-weight:800}
+  button.grande:disabled{opacity:.4}
+  nav button{min-width:0;font-size:.66rem}
   .puntos{display:flex;gap:8px;margin:6px 0 10px}
   .puntos i{flex:1;height:10px;border-radius:9px;background:#2a2e3b}
   .puntos i.on{background:var(--marca)}
@@ -725,6 +739,7 @@
       <div class="in"><small>↑ Ingresos del mes</small><b id="sIn" class="verde"></b></div>
       <div class="out"><small>↓ Gastos del mes</small><b id="sOut" class="rojo"></b></div>
     </div>
+    
     <section>
       <h2>Gastos de un toque</h2>
       <div class="chips" id="fijos"></div>
@@ -741,6 +756,27 @@
     <section>
       <h2>Últimos movimientos</h2>
       <ul id="movs"></ul>
+    </section>
+    </div>
+
+    <div class="vista" id="v-plan">
+    <section id="cajaPend" hidden><h2>Pendientes por pagar</h2><ul id="pendientes"></ul></section>
+    <section>
+      <div class="puntos pasos" id="pasos"><i></i><i></i><i></i></div>
+      <div id="paso1">
+        <h2>1. ¿Cuánto recibiste?</h2>
+        <input type="text" id="planMonto" class="dinero" placeholder="Ej. 1.000.000" inputmode="numeric" autocomplete="off">
+        <small>¿De dónde vino?</small>
+        <select id="planFuente" aria-label="Tipo de ingreso"></select>
+        <small>¿Qué quieres priorizar?</small>
+        <div class="chips" id="enfoques">
+          <button type="button" data-e="equilibrado" aria-pressed="true">Equilibrado</button>
+          <button type="button" data-e="deudas" aria-pressed="false">Salir de deudas</button>
+          <button type="button" data-e="metas" aria-pressed="false">Ahorrar para mis metas</button>
+        </div>
+        <button type="button" class="grande" id="verMiPlan">Ver mi plan</button>
+      </div>
+      <div id="paso2" aria-live="polite"></div>
     </section>
     </div>
 
@@ -775,6 +811,8 @@
       <h2>Deudas</h2>
       <details class="nuevo"><summary>+ Nueva deuda</summary>
       <form id="fDeuda">
+        <select id="dTipo" aria-label="Tipo de deuda"><option value="deuda">Deuda (un solo pago)</option><option value="credito">Crédito (cuota mensual)</option></select>
+        <label id="dCuotaBox" hidden>Valor de la cuota mensual<input type="text" id="dCuota" class="dinero" inputmode="numeric" autocomplete="off"></label>
         <input id="dNombre" placeholder="A quién o qué debes (ej. Tarjeta, Juan)" maxlength="40" required>
         <div class="fila">
           <label>Valor<input type="text" id="dValor" class="dinero" placeholder="Ej. 150.000" inputmode="numeric" autocomplete="off" required></label>
@@ -907,6 +945,7 @@
     <button type="button" id="mas" aria-label="Registrar movimiento">+</button>
     <nav>
       <button type="button" data-v="inicio" aria-current="page"><span data-ic="casa"></span>Inicio</button>
+      <button type="button" data-v="plan"><span data-ic="reparto"></span>Plan</button>
       <button type="button" data-v="metas"><span data-ic="meta"></span>Metas</button>
       <button type="button" data-v="deudas"><span data-ic="deuda"></span>Deudas</button>
       <button type="button" data-v="historial"><span data-ic="grafica"></span>Historial</button>
@@ -960,6 +999,7 @@
         <select id="fuente" aria-label="Tipo de ingreso"><option>Trabajo</option><option>Subsidio</option><option>Regalo</option><option>Otro ingreso</option></select>
         <input id="nota" placeholder="¿Qué fue? (ej. Me lo regaló mi tía)" maxlength="60">
         <p class="gris" id="previa"></p>
+        <button type="button" class="sec" id="verPlan">Ver plan para esta plata</button>
         <button>Guardar</button>
       </form>
     </section>
@@ -989,6 +1029,7 @@
     <h3 id="objTitulo" class="modal-titulo"></h3>
     <label>Nombre<input type="text" id="oNombre" maxlength="40" required></label>
     <label>Valor<input type="text" id="oValor" class="dinero" inputmode="numeric" autocomplete="off" required></label>
+    <label id="oCuotaBox">Cuota mensual<input type="text" id="oCuota" class="dinero" inputmode="numeric" autocomplete="off"></label>
     <label id="oFechaBox">Fecha de pago<input type="date" id="oFecha"></label>
     <label id="oPlazoBox">Plazo<select id="oPlazo"><option>Corto plazo</option><option>Mediano plazo</option><option>Largo plazo</option></select></label>
     <label id="oPesoBox">Prioridad<select id="oPeso"><option value="3">Alta</option><option value="2">Media</option><option value="1">Baja</option></select></label>
@@ -1042,7 +1083,7 @@ const leerMonto = el => Number(soloDigitos(el.value)) || 0;
 
 const datos = { movimientos: [], metas: [], deudas: [], reparto: { nec: 50, gus: 20, aho: 30 } };
 let guardar, borrar, guardarReparto, guardarAjustes;
-const ajustesVacios = () => ({ limites: {}, fijos: [], reto: null });
+const ajustesVacios = () => ({ limites: {}, fijos: [], reto: null, pendientes: [] });
 datos.ajustes = ajustesVacios();
 let filtroHist = "todos";
 
@@ -1302,14 +1343,32 @@ function toast(texto, color = "var(--marca)") {
 const VERDE = "#34e87e", ROJO = "#ff4268";
 
 /* ---------- Deudas ---------- */
+const abonado = d => datos.movimientos.filter(m => m.deudaId === d.id).reduce((a, m) => a + m.monto, 0);
+const pendiente = d => d.pagada ? 0 : Math.max(0, d.valor - abonado(d));
+const esCredito = d => d.tipo === "credito" && d.cuota > 0;
+// "extra" es plata ya apartada en un plan pero aún sin pagar
+function proxima(d, extra = 0) {
+  if (!esCredito(d) || !d.fechaPago) return d.fechaPago;
+  const [a, m, dia] = d.fechaPago.split("-").map(Number);
+  const n = Math.floor((abonado(d) + extra) / d.cuota);
+  const f = new Date(a, m - 1 + n, 1);
+  f.setDate(Math.min(dia, new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate()));
+  return f.toLocaleDateString("en-CA");
+}
+function exigible(d, extra = 0) {
+  const saldo = Math.max(0, pendiente(d) - extra);
+  return esCredito(d) ? Math.min(saldo, d.cuota - ((abonado(d) + extra) % d.cuota)) : saldo;
+}
 async function pagarDeuda(d) {
-  const bolsillo = await abrirModal({ titulo: "Pagar deuda", mensaje: `${d.nombre}: ${pesos(d.valor)}. ¿De dónde sale la plata?`, modo: "elegir", textoOk: "Pagar" });
+  const debe = exigible(d), saldada = debe >= pendiente(d);
+  const bolsillo = await abrirModal({ titulo: "Pagar deuda", mensaje: `${d.nombre}: ${pesos(debe)}. ¿De dónde sale la plata?`, modo: "elegir", textoOk: "Pagar" });
   if (!bolsillo) return;
   const disponible = resumen()[bolsillo];
-  if (d.valor > disponible && !await modalConfirmar(`Ahí solo tienes ${pesos(disponible)}. ¿Pagar de todas formas?`, "Saldo insuficiente", "Pagar igual", true)) return;
-  guardar("movimientos", { tipo: "gasto", monto: d.valor, categoria: "Deuda", bolsillo, nota: d.nombre, deudaId: d.id, fecha: Date.now() });
-  guardar("deudas", { ...d, pagada: true });
-  toast(`✅ Deuda pagada: −${pesos(d.valor)}`, VERDE);
+  if (debe > disponible && !await modalConfirmar(`Ahí solo tienes ${pesos(disponible)}. ¿Pagar de todas formas?`, "Saldo insuficiente", "Pagar igual", true)) return;
+  guardar("movimientos", { tipo: "gasto", monto: debe, categoria: "Deuda", bolsillo, nota: d.nombre, deudaId: d.id, fecha: Date.now() });
+  if (saldada) guardar("deudas", { ...d, pagada: true });
+  descontarPendiente(d.id, debe);
+  toast(`✅ Pago registrado: −${pesos(debe)}`, VERDE);
 }
 function reabrirDeuda(d) {
   for (const m of datos.movimientos.filter(x => x.deudaId === d.id)) borrar("movimientos", m.id);
@@ -1544,7 +1603,10 @@ function repartir(monto) {
   const p = datos.reparto;
   const nec = Math.round(monto * p.nec / 100);
   const gus = Math.min(monto - nec, Math.round(monto * p.gus / 100));
-  let resto = monto - nec - gus;
+  return { nec, gus, ...repartirAhorro(monto - nec - gus) };
+}
+
+function repartirAhorro(resto) {
   const porMeta = {};
   const r = resumen();
   let activas = datos.metas.filter(m => !m.comprada)
@@ -1562,7 +1624,7 @@ function repartir(monto) {
     resto -= dado;
     activas = activas.filter(m => m.falta > 0);
   }
-  return { nec, gus, porMeta, libre: resto };
+  return { porMeta, libre: resto };
 }
 
 /* ---------- Pantalla ---------- */
@@ -1687,23 +1749,23 @@ function pintarHistorial() {
 }
 
 function pintarDeudas() {
-  const totalPendiente = datos.deudas.filter(d => !d.pagada).reduce((s, d) => s + Number(d.valor || 0), 0);
+  const totalPendiente = datos.deudas.filter(d => !d.pagada).reduce((s, d) => s + pendiente(d), 0);
   $("sDeudas").textContent = pesos(totalPendiente);
 
   const orden = [...datos.deudas].sort((a, b) => {
     if (!!a.pagada !== !!b.pagada) return a.pagada ? 1 : -1;
-    return (a.fechaPago || "9999-99-99").localeCompare(b.fechaPago || "9999-99-99");
+    return (proxima(a) || "9999-99-99").localeCompare(proxima(b) || "9999-99-99");
   });
 
   $("deudas").replaceChildren(...orden.map(d => {
     const li = el("li", "", d.pagada ? "linea deuda-pagada" : "linea");
     const info = el("div"), der = el("div", "", "linea");
-    const estado = infoFechaDeuda(d.fechaPago, d.pagada);
+    const estado = infoFechaDeuda(proxima(d), d.pagada);
     info.append(el("strong", d.nombre), el("span", estado.texto, "badge" + (estado.clase ? " " + estado.clase : "")));
-    info.append(el("br"), el("small", "Fecha de pago: " + formatearFechaLocal(d.fechaPago)));
+    info.append(el("br"), el("small", (esCredito(d) && !d.pagada ? `Cuota ${pesos(d.cuota)} · quedan ${Math.ceil(pendiente(d) / d.cuota)} · próximo pago ` : "Fecha de pago: ") + formatearFechaLocal(proxima(d)) + (!d.pagada && abonado(d) ? ` · abonado ${pesos(abonado(d))} de ${pesos(d.valor)}` : "")));
     const acciones = el("div", "", "linea");
     acciones.append(
-      el("strong", pesos(d.valor), d.pagada ? "verde" : "rojo"),
+      el("strong", pesos(d.pagada ? d.valor : pendiente(d)), d.pagada ? "verde" : "rojo"),
       boton(d.pagada ? "Reabrir" : "Pagar", () => d.pagada ? reabrirDeuda(d) : pagarDeuda(d)),
       ...(d.pagada ? [] : [boton("Editar", () => abrirObjeto("deudas", d))]),
       boton("Eliminar", async () => {
@@ -1784,6 +1846,7 @@ function pintar() {
   pintarAnalisis();
   pintarExtras();
   pintarAlerta();
+  pintarPlan();
   if (datos.ajustes.color) aplicarColor(datos.ajustes.color);
   evaluarCompra();
   actualizarSelectMeses();
@@ -1826,7 +1889,7 @@ for (const b of document.querySelectorAll(".tipos button")) b.onclick = () => {
   document.querySelectorAll(".tipos button").forEach(x => x.setAttribute("aria-pressed", x === b));
   $("fMov").classList.toggle("gasto", t === "gasto");
   $("deGasto").hidden = t !== "gasto";
-  $("chFuente").hidden = t === "gasto";
+  $("chFuente").hidden = $("verPlan").hidden = t === "gasto";
   $("nota").placeholder = t === "gasto" ? "¿En qué gastaste? (ej. Almuerzo)" : "¿Qué fue? (ej. Me lo regaló mi tía)";
   previa();
 };
@@ -1865,8 +1928,11 @@ $("fDeuda").onsubmit = e => {
   const nombre = $("dNombre").value.trim();
   const valor = leerMonto($("dValor"));
   const fechaPago = $("dFecha").value;
+  const tipo = $("dTipo").value, cuota = leerMonto($("dCuota"));
+  if (tipo === "credito" && !(cuota > 0)) return modalAviso("Escribe cuánto es la cuota mensual.", "Falta la cuota");
   if (!nombre || !(valor > 0) || !fechaPago) return modalAviso("Completa el nombre, el valor y la fecha de pago.", "Faltan datos");
-  guardar("deudas", { nombre, valor, fechaPago, pagada: false, creada: Date.now() });
+  guardar("deudas", { nombre, valor, fechaPago, pagada: false, creada: Date.now(), tipo, cuota: tipo === "credito" ? cuota : 0 });
+  $("dCuota").value = "";
   toast("📌 Deuda añadida", "#fbbf24");
   $("fDeuda").closest("details").open = false;
   $("dNombre").value = "";
@@ -1926,12 +1992,12 @@ $("fEdit").onsubmit = e => {
 function pintarAlerta() {
   const urgentes = datos.deudas.filter(d => {
     if (d.pagada || !d.fechaPago) return false;
-    const [y, mo, dd] = d.fechaPago.split("-").map(Number);
+    const [y, mo, dd] = proxima(d).split("-").map(Number);
     return new Date(y, mo - 1, dd) - new Date().setHours(0, 0, 0, 0) <= 3 * 86400000;
   });
   const caja = $("alertaDeuda");
   caja.hidden = !urgentes.length;
-  caja.textContent = urgentes.length ? urgentes.map(d => `${d.nombre} ${pesos(d.valor)} (${infoFechaDeuda(d.fechaPago).texto.toLowerCase()})`).join(" · ") : "";
+  caja.textContent = urgentes.length ? urgentes.map(d => `${d.nombre} ${pesos(exigible(d))} (${infoFechaDeuda(proxima(d)).texto.toLowerCase()})`).join(" · ") : "";
   if (urgentes.length) caja.prepend(icono("limite", "mini"));
   document.querySelector("nav [data-v=deudas]").classList.toggle("aviso-punto", urgentes.length > 0);
 }
@@ -1946,6 +2012,8 @@ function abrirObjeto(col, o) {
   $("oNombre").value = o.nombre;
   $("oValor").value = formatearMiles(String(meta ? o.precio : o.valor));
   $("oFecha").value = o.fechaPago || "";
+  $("oCuota").value = o.cuota ? formatearMiles(String(o.cuota)) : "";
+  $("oCuotaBox").hidden = meta || o.tipo !== "credito";
   $("oPlazo").value = o.plazo || "Corto plazo";
   $("oPeso").value = o.peso || 2;
   $("oFoto").value = "";
@@ -1963,7 +2031,7 @@ $("editObj").onsubmit = async e => {
     Object.assign(nuevo, { precio: valor, plazo: $("oPlazo").value, peso: Number($("oPeso").value) });
     const foto = await reducirFoto($("oFoto").files[0]);
     if (foto) nuevo.foto = foto;
-  } else Object.assign(nuevo, { valor, fechaPago: $("oFecha").value || o.fechaPago });
+  } else Object.assign(nuevo, { valor, fechaPago: $("oFecha").value || o.fechaPago, pagada: valor <= abonado(o), cuota: o.tipo === "credito" ? leerMonto($("oCuota")) || o.cuota : 0 });
   $("objFondo").hidden = true;
   guardar(col, nuevo);
   toast("✏️ Cambios guardados");
@@ -2010,6 +2078,191 @@ for (const b of $("colores").children) b.onclick = () => { elegirColor(b.dataset
 $("colorLibre").oninput = () => aplicarColor($("colorLibre").value);
 $("colorLibre").onchange = () => elegirColor($("colorLibre").value);
 try { aplicarColor(localStorage.getItem("color") || COLOR_BASE); } catch { aplicarColor(COLOR_BASE); }
+
+/* ---------- Plan para la plata que llega ---------- */
+let plan = { paso: 1, enfoque: "equilibrado", cambios: {}, fuera: new Set() };
+const listaPend = () => datos.ajustes.pendientes || [];
+const apartado = id => listaPend().filter(x => x.deudaId === id).reduce((a, x) => a + x.monto, 0);
+
+function armarPlan() {
+  const monto = leerMonto($("planMonto")), rep = datos.reparto, r = resumen(), filas = [];
+  const elegir = (k, sugerido, tope) => plan.fuera.has(k) ? 0 : Math.min(plan.cambios[k] ?? sugerido, tope);
+  const nec = elegir("nec", Math.round(monto * rep.nec / 100), monto);
+  filas.push({ k: "nec", grupo: 0, titulo: "Necesidades", monto: nec, porque: "Pasajes, comida y universidad van primero" });
+
+  const limite = new Date(Date.now() + 45 * 86400000).toLocaleDateString("en-CA");
+  const abiertas = datos.deudas.filter(d => pendiente(d) > apartado(d.id))
+    .sort((a, b) => (proxima(a, apartado(a.id)) || "").localeCompare(proxima(b, apartado(b.id)) || ""));
+  let cupo = Math.max(0, monto - nec - Math.round(monto * .05)), deuda = 0;
+  const despues = [];
+  for (const d of abiertas) {
+    const ya = apartado(d.id), fecha = proxima(d, ya), saldo = pendiente(d) - ya, k = "d:" + d.id;
+    const urge = fecha <= limite;
+    if (!urge && plan.enfoque !== "deudas") { despues.push(d); continue; }
+    const quiere = plan.enfoque === "deudas" ? saldo : exigible(d, ya);
+    const paga = elegir(k, Math.min(quiere, cupo), saldo);
+    cupo = Math.max(0, cupo - paga);
+    deuda += paga;
+    const cuando = infoFechaDeuda(fecha).texto.toLowerCase();
+    let porque = (esCredito(d) ? "Cuota con fecha fija: " : "Vence: ") + `${formatearFechaLocal(fecha)} (${cuando})`;
+    if (paga < exigible(d, ya)) porque += ` · faltarían ${pesos(exigible(d, ya) - paga)}`;
+    filas.push({ k, grupo: 0, titulo: (esCredito(d) ? "Cuota de " : "Pagar a ") + d.nombre, monto: paga, porque, deudaId: d.id, nombre: d.nombre });
+  }
+
+  const resto = Math.max(0, monto - nec - deuda), base = rep.gus + rep.aho;
+  const gusBase = plan.enfoque === "metas" ? Math.round(resto * .1) : base ? Math.round(resto * rep.gus / base) : resto;
+  const auto = repartirAhorro(resto - gusBase), porMeta = {};
+  let enMetas = 0;
+  for (const m of datos.metas) {
+    const k = "m:" + m.id, falta = m.precio - (r.metas[m.id] || 0);
+    if (m.comprada || falta <= 0) continue;
+    const va = elegir(k, auto.porMeta[m.id] || 0, falta);
+    if (va) porMeta[m.id] = va;
+    enMetas += va;
+    const total = (r.metas[m.id] || 0) + va;
+    filas.push({ k, grupo: 1, titulo: m.nombre, monto: va, porque: va >= falta ? "¡Con esto completas la meta!" : `Llevarías ${pesos(total)} de ${pesos(m.precio)}` });
+  }
+  const libre = Math.max(0, resto - gusBase - enMetas);
+  if (libre) filas.push({ k: "libre", grupo: 1, titulo: "Ahorro libre", monto: libre, porque: "Lo que sobra del ahorro", fijo: true });
+  const gus = monto - nec - deuda - enMetas - libre;
+  filas.push({ k: "gus", grupo: 2, titulo: "Para ti", monto: gus, porque: "Gástalo sin culpa", fijo: true });
+  return { monto, nec, deuda, gus, porMeta, libre, filas, despues };
+}
+
+function irPaso(n) {
+  plan.paso = n;
+  pintarPlan();
+}
+
+function pintarPendientes() {
+  const vivos = listaPend().filter(x => { const d = datos.deudas.find(y => y.id === x.deudaId); return d && pendiente(d) > 0; });
+  $("cajaPend").hidden = !vivos.length;
+  $("pendientes").replaceChildren(...vivos.map(x => {
+    const li = el("li", "", "linea"), info = el("div"), acc = el("div", "", "linea");
+    info.append(el("strong", x.nombre), el("br"), el("small", `${pesos(x.monto)} apartados`));
+    acc.append(boton("Ya pagué", () => yaPague(x)), boton("Quitar", () => guardarAjustes({ ...datos.ajustes, pendientes: listaPend().filter(y => y.k !== x.k) })));
+    li.append(info, acc);
+    return li;
+  }));
+}
+
+function descontarPendiente(deudaId, monto) {
+  if (!apartado(deudaId)) return;
+  const pendientes = [];
+  for (const x of listaPend()) {
+    const quita = x.deudaId === deudaId ? Math.min(x.monto, monto) : 0;
+    monto -= quita;
+    if (x.monto > quita) pendientes.push({ ...x, monto: x.monto - quita });
+  }
+  guardarAjustes({ ...datos.ajustes, pendientes });
+}
+
+function yaPague(x) {
+  const d = datos.deudas.find(y => y.id === x.deudaId);
+  if (!d) return;
+  const monto = Math.min(x.monto, pendiente(d)), saldada = monto >= pendiente(d);
+  guardarAjustes({ ...datos.ajustes, pendientes: listaPend().filter(y => y.k !== x.k) });
+  guardar("movimientos", { tipo: "gasto", monto, categoria: "Deuda", bolsillo: "nec", nota: d.nombre, deudaId: d.id, fecha: Date.now() });
+  if (saldada) guardar("deudas", { ...d, pagada: true });
+  toast(`Pago registrado: −${pesos(monto)}`, VERDE);
+}
+
+function pintarPlan() {
+  pintarPendientes();
+  $("paso1").hidden = plan.paso !== 1;
+  [...$("pasos").children].forEach((i, n) => i.classList.toggle("on", n < plan.paso));
+  const caja = $("paso2");
+  if (plan.paso === 1) return caja.replaceChildren();
+  const x = armarPlan(), mal = x.gus < 0;
+  const botones = (...b) => { const c = el("div", "", "dos"); c.append(...b); return c; };
+  const grande = (texto, accion) => { const b = boton(texto, accion); b.className = "grande"; return b; };
+
+  if (plan.paso === 3) {
+    const lista = el("ul");
+    for (const f of x.filas.filter(f => f.monto > 0)) {
+      const li = el("li", "", "linea");
+      li.append(el("span", f.titulo), el("strong", pesos(f.monto)));
+      lista.append(li);
+    }
+    const nota = x.deuda ? "Se registra el ingreso. Los pagos quedan como pendientes y se descuentan cuando toques \"Ya pagué\"." : "Se registra el ingreso repartido así.";
+    return caja.replaceChildren(el("h2", `3. Confirma tus ${pesos(x.monto)}`), lista, el("p", nota, "gris"),
+      botones(boton("Atrás", () => irPaso(2)), grande("Confirmar plan", confirmarPlan)));
+  }
+
+  const hijos = [el("h2", `2. Tu plan para ${pesos(x.monto)}`), el("p", "Cambia un valor o desmarca lo que no vas a hacer.", "gris")];
+  ["Primero, lo obligatorio", "Después, tus metas", "Y para ti"].forEach((titulo, grupo) => {
+    const filas = x.filas.filter(f => f.grupo === grupo);
+    if (!filas.length) return;
+    hijos.push(el("h3", titulo));
+    for (const f of filas) {
+      const fila = el("div", "", "fplan"), info = el("div"), marca = el("input"), valor = el("input");
+      info.append(el("strong", f.titulo), el("br"), el("small", f.porque));
+      if (f.fijo) {
+        fila.append(el("span"), info, el("strong", pesos(Math.max(0, f.monto))));
+      } else {
+        marca.type = "checkbox";
+        marca.checked = !plan.fuera.has(f.k);
+        marca.setAttribute("aria-label", "Incluir " + f.titulo);
+        marca.onchange = () => { marca.checked ? plan.fuera.delete(f.k) : plan.fuera.add(f.k); pintarPlan(); };
+        valor.type = "text";
+        valor.inputMode = "numeric";
+        valor.value = formatearMiles(String(f.monto));
+        valor.disabled = !marca.checked;
+        valor.setAttribute("aria-label", "Valor para " + f.titulo);
+        aplicarFormatoDinero(valor);
+        valor.onchange = () => { plan.cambios[f.k] = leerMonto(valor); pintarPlan(); };
+        fila.append(marca, info, valor);
+      }
+      hijos.push(fila);
+    }
+  });
+  if (x.despues.length) hijos.push(el("p", "Más adelante: " + x.despues.map(d => `${d.nombre} (${formatearFechaLocal(proxima(d, apartado(d.id)))})`).join(", "), "gris"));
+  if (mal) hijos.push(el("p", `Estás repartiendo ${pesos(-x.gus)} de más. Baja algún valor.`, "rojo"));
+  const seguir = grande("Continuar", () => irPaso(3));
+  seguir.disabled = mal;
+  hijos.push(botones(boton("Atrás", () => irPaso(1)), seguir));
+  caja.replaceChildren(...hijos);
+}
+
+function confirmarPlan() {
+  if (plan.paso !== 3) return;
+  const x = armarPlan(), fuente = $("planFuente").value;
+  if (!(x.monto > 0) || x.gus < 0) return;
+  const nuevos = x.filas.filter(f => f.deudaId && f.monto > 0)
+    .map((f, i) => ({ k: `${Date.now()}-${i}`, deudaId: f.deudaId, nombre: f.nombre, monto: f.monto }));
+  plan = { paso: 1, enfoque: plan.enfoque, cambios: {}, fuera: new Set() };
+  $("planMonto").value = "";
+  if (nuevos.length) guardarAjustes({ ...datos.ajustes, pendientes: [...listaPend(), ...nuevos] });
+  // La plata de las deudas se guarda en necesidades hasta que se pague
+  guardar("movimientos", { tipo: "ingreso", monto: x.monto, fuente, nota: "Con plan", nec: x.nec + x.deuda, gus: x.gus, porMeta: x.porMeta, libre: x.libre, fecha: Date.now() });
+  pintarPlan();
+  scrollTo(0, 0);
+  toast("Plan confirmado", VERDE);
+  confeti();
+}
+
+$("planFuente").replaceChildren(...[...$("fuente").options].map(o => new Option(o.text, o.value)));
+$("verMiPlan").onclick = () => {
+  if (!(leerMonto($("planMonto")) > 0)) return modalAviso("Escribe cuánto recibiste.", "Falta el monto");
+  plan.cambios = {}; plan.fuera = new Set();
+  irPaso(2);
+};
+for (const b of $("enfoques").children) b.onclick = () => {
+  plan.enfoque = b.dataset.e;
+  for (const o of $("enfoques").children) o.setAttribute("aria-pressed", o === b);
+};
+$("dTipo").onchange = () => { $("dCuotaBox").hidden = $("dTipo").value !== "credito"; };
+$("verPlan").onclick = () => {
+  const monto = leerMonto($("monto"));
+  if (!(monto > 0)) return modalAviso("Primero escribe cuánto recibiste.", "Falta el monto");
+  $("planMonto").value = formatearMiles(String(monto));
+  $("planFuente").value = $("fuente").value;
+  $("monto").value = "";
+  $("hoja").hidden = true;
+  plan.cambios = {}; plan.fuera = new Set();
+  document.querySelector("nav [data-v=plan]").click();
+  irPaso(2);
+};
 
 /* ---------- Navegación ---------- */
 for (const b of document.querySelectorAll("nav button")) b.onclick = () => {
