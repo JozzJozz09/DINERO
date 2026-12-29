@@ -262,13 +262,13 @@
     min-height:56px;
     border-color:rgba(255,255,255,.22);
   }
-  #fMov>button{
+  #fMov>button:not(.sec){
     background:var(--v);
     border-color:var(--v);
     color:#04140a;
     box-shadow:0 0 14px rgba(52,232,126,.22);
   }
-  #fMov.gasto>button{
+  #fMov.gasto>button:not(.sec){
     background:var(--r);
     border-color:var(--r);
     color:#fff;
@@ -548,8 +548,8 @@
   #sHoy{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.2)}
   .grid div,section,details.ajuste{border-radius:22px}
   form>button:not(.sec),.rapido-box button{background:linear-gradient(135deg,var(--marca-clara),var(--marca-oscura));border-color:transparent;color:#fff;box-shadow:0 6px 18px color-mix(in srgb,var(--marca) 30%,transparent)}
-  #fMov>button{background:var(--v);color:#04140a}
-  #fMov.gasto>button{background:var(--r);color:#fff}
+  #fMov>button:not(.sec){background:var(--v);color:#04140a}
+  #fMov.gasto>button:not(.sec){background:var(--r);color:#fff}
   .chips button[data-f=todos][aria-pressed=true]{background:var(--marca);border-color:var(--marca);color:#fff}
   #mas{background:linear-gradient(145deg,var(--marca-clara),var(--marca-oscura));color:#fff}
   @keyframes latir{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--marca) 50%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--marca) 0%,transparent),0 0 24px color-mix(in srgb,var(--marca) 55%,transparent)}}
@@ -631,7 +631,7 @@
   .toast .ic,#alertaDeuda .ic{margin:0;flex:none}
   #alertaDeuda{display:flex;align-items:center;gap:10px}
   #hoja>section{background:#13151c}
-  #fMov>button{position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 8px #13151c}
+  #fMov>button:not(.sec){position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 8px #13151c}
   #fMov .cats .ic{width:34px;height:34px;border-radius:11px}
   #fMov .cats button{gap:3px;padding:6px 2px}
   .teclado button{min-height:42px}
@@ -640,9 +640,9 @@
   #plan .mov>strong{white-space:nowrap}
   #paso1{display:grid;gap:10px}
   #paso2 h3{font-size:.8rem;color:var(--m);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.06em}
-  .fplan{display:grid;grid-template-columns:22px minmax(0,1fr) 108px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .fplan{display:grid;grid-template-columns:22px minmax(0,1fr) 124px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}
   .fplan input[type=checkbox]{-webkit-appearance:auto;appearance:auto;width:20px;height:20px;min-height:0;padding:0;accent-color:var(--marca)}
-  .fplan input[type=text]{padding:8px;min-height:40px;text-align:right;font-weight:700}
+  .fplan input[type=text]{padding:8px 7px;font-size:.9rem;min-height:40px;text-align:right;font-weight:700}
   .fplan input:disabled{opacity:.35}
   .fplan>strong{text-align:right}
   .dos{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:14px}
@@ -658,8 +658,8 @@
   :root{--marca:#ff2d55;--sobre:#fff;--marca-clara:color-mix(in srgb,var(--marca) 80%,#fff);--marca-oscura:color-mix(in srgb,var(--marca) 72%,#000);--marca-honda:color-mix(in srgb,var(--marca) 45%,#000);--marca-fondo:color-mix(in srgb,var(--marca) 24%,#08070a)}
   .logo{width:40px;height:40px;flex:none}
   form>button:not(.sec),.rapido-box button,#mas,.chips button[data-f=todos][aria-pressed=true]{color:var(--sobre)}
-  #fMov>button{color:#04140a}
-  #fMov.gasto>button{color:#fff}
+  #fMov>button:not(.sec){color:#04140a}
+  #fMov.gasto>button:not(.sec){color:#fff}
   nav button[aria-current=page]>.ic svg,.cats button[aria-pressed=true] .ic svg{stroke:var(--sobre)}
   .colores{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;justify-items:center}
   .colores button{width:48px;height:48px;min-height:48px;border-radius:50%;padding:0;border:3px solid transparent}
@@ -668,6 +668,9 @@
   #colorLibre{width:72px;height:44px;padding:4px;cursor:pointer}
   #colorLibre::-webkit-color-swatch-wrapper{padding:0}
   #colorLibre::-webkit-color-swatch{border:0;border-radius:9px}
+  .resumen-hist{grid-template-columns:1fr}
+  .resumen-hist>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .resumen-hist b{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -910,14 +913,20 @@
       <section>
       <h2>Cómo se reparte cada ingreso</h2>
       <form id="fRep">
+        <div class="chips" id="moldes">
+          <button type="button" data-m="50,20,30">50 / 20 / 30</button>
+          <button type="button" data-m="65,10,25">65 / 10 / 25</button>
+          <button type="button" data-m="40,20,40">40 / 20 / 40</button>
+        </div>
         <div class="fila">
           <label>Necesidades %<input type="number" id="pNec" min="0" max="100" step="1" inputmode="numeric" required></label>
           <label>Gustos %<input type="number" id="pGus" min="0" max="100" step="1" inputmode="numeric" required></label>
           <label>Ahorro %<input type="number" id="pAho" min="0" max="100" step="1" inputmode="numeric" required></label>
         </div>
         <button>Guardar reparto</button>
+        <p class="gris" id="vistaRep" aria-live="polite"></p>
       </form>
-      <p class="gris" style="margin-top:8px;font-size:.82rem">Los cambios aplican a los ingresos que registres de ahora en adelante.</p>
+      <p class="gris" style="margin-top:8px;font-size:.82rem">Se aplica a la plata que tienes ahora y a los próximos ingresos. Lo que ya está en tus metas no se mueve.</p>
     </section>
     </details>
     <details class="ajuste" name="ajuste">
@@ -1200,7 +1209,7 @@ const DIBUJOS = {
   billete: ["#4ade80", "#166534", "M2 6h20v12H2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M5 9.5v.5M19 14v.5"],
   maletin: ["#c084fc", "#7e22ce", "M3 8h18v12H3zM9 8V4h6v4M3 13h18"]
 };
-const ICONOS = { "Pasajes (TransMilenio)": "bus", "Comida": "comida", "Universidad": "estudio", "Gustos": "gustos", "Otro": "bolsa", "Deuda": "deuda", "Subsidio": "banco", "Regalo": "regalo", "Mesada": "billete", "Trabajo": "maletin", "Otro ingreso": "billete", "Abono a meta": "meta", "Meta cumplida": "meta", "Saldo inicial": "billete" };
+const ICONOS = { "Pasajes (TransMilenio)": "bus", "Comida": "comida", "Universidad": "estudio", "Gustos": "gustos", "Otro": "bolsa", "Deuda": "deuda", "Subsidio": "banco", "Regalo": "regalo", "Mesada": "billete", "Trabajo": "maletin", "Otro ingreso": "billete", "Abono a meta": "meta", "Meta cumplida": "meta", "Saldo inicial": "billete", "Cambio de reparto": "reparto" };
 
 function icono(nombre, clase = "") {
   const [c1, c2, trazos] = DIBUJOS[nombre] || DIBUJOS.billete;
@@ -1370,7 +1379,8 @@ async function pagarDeuda(d) {
   descontarPendiente(d.id, debe);
   toast(`✅ Pago registrado: −${pesos(debe)}`, VERDE);
 }
-function reabrirDeuda(d) {
+async function reabrirDeuda(d) {
+  if (!await modalConfirmar(`Se borran los pagos de "${d.nombre}" y esa plata vuelve a tu saldo.`, "Reabrir deuda", "Sí, reabrir", true)) return;
   for (const m of datos.movimientos.filter(x => x.deudaId === d.id)) borrar("movimientos", m.id);
   guardar("deudas", { ...d, pagada: false });
   toast("↩️ Deuda reabierta");
@@ -1574,7 +1584,7 @@ function resumen() {
   const r = { nec: 0, gus: 0, libre: 0, metas: {}, hoy: 0 };
   const hoy = new Date().toDateString();
   for (const m of datos.movimientos) {
-    if (m.tipo === "inicial") {
+    if (m.tipo === "inicial" || m.tipo === "reparto") {
       r.nec += m.nec; r.gus += m.gus; r.libre += m.libre;
     } else if (m.tipo === "ingreso") {
       r.nec += m.nec; r.gus += m.gus; r.libre += m.libre;
@@ -1663,7 +1673,7 @@ function formatearFechaLocal(fechaStr) {
 
 function crearItemMov(m, conBadge = false) {
   const li = el("li", "", "mov"), info = el("div", "", "info"), der = el("div", "", "der"), acc = el("div", "", "acc");
-  const titulo = m.tipo === "ingreso" ? (m.fuente || "Ingreso") : m.tipo === "abono" ? "Abono a meta" : m.tipo === "inicial" ? "Saldo inicial" : (m.categoria || "Gasto");
+  const titulo = m.tipo === "ingreso" ? (m.fuente || "Ingreso") : m.tipo === "abono" ? "Abono a meta" : m.tipo === "inicial" ? "Saldo inicial" : m.tipo === "reparto" ? "Cambio de reparto" : (m.categoria || "Gasto");
   li.append(icono(ICONOS[titulo]));
   info.append(el("strong", titulo));
   if (conBadge && m.tipo === "gasto" && m.bolsillo) {
@@ -1687,6 +1697,8 @@ function crearItemMov(m, conBadge = false) {
       );
       if (!ok) return;
       borrar("movimientos", m.id);
+      if (m.plan && listaPend().some(x => x.k.startsWith(`${m.plan}-`)))
+        guardarAjustes({ ...datos.ajustes, pendientes: listaPend().filter(x => !x.k.startsWith(`${m.plan}-`)) });
       const deuda = datos.deudas.find(d => d.id === m.deudaId);
       if (deuda) guardar("deudas", { ...deuda, pagada: false });
       const meta = datos.metas.find(x => x.id === m.compraMeta);
@@ -1770,7 +1782,10 @@ function pintarDeudas() {
       ...(d.pagada ? [] : [boton("Editar", () => abrirObjeto("deudas", d))]),
       boton("Eliminar", async () => {
         const ok = await modalConfirmar(`¿Eliminar la deuda "${d.nombre}"?`, "Eliminar deuda", "Sí, eliminar", true);
-        if (ok) { borrar("deudas", d.id); toast("🗑️ Deuda eliminada", ROJO); }
+        if (!ok) return;
+        if (apartado(d.id)) guardarAjustes({ ...datos.ajustes, pendientes: listaPend().filter(x => x.deudaId !== d.id) });
+        borrar("deudas", d.id);
+        toast("🗑️ Deuda eliminada", ROJO);
       })
     );
     der.append(acciones);
@@ -1820,7 +1835,7 @@ function pintar() {
       if (v > 0 && v <= max) { guardar("movimientos", { tipo: "abono", metaId: m.id, monto: v, nota: m.nombre, fecha: Date.now() }); toast(`🎯 Abonaste ${pesos(v)} a ${m.nombre}`, VERDE); }
       else modalAviso(`Ingresa un valor entre $1 y ${pesos(max)}.`, "Monto inválido");
     }));
-    if (!m.comprada && van >= m.precio) acciones.append(boton("Ya la compré", () => { guardar("movimientos", { tipo: "gasto", monto: m.precio, categoria: "Meta cumplida", bolsillo: "meta", nota: m.nombre, compraMeta: m.id, fecha: Date.now() }); guardar("metas", { ...m, comprada: true }); toast(`🎉 ¡Cumpliste tu meta: ${m.nombre}!`, VERDE); confeti(); }));
+    if (!m.comprada && van >= m.precio) acciones.append(boton("Ya la compré", async () => { if (!await modalConfirmar(`¿Ya compraste "${m.nombre}"? Se registra un gasto de ${pesos(m.precio)}.`, "Meta cumplida", "Sí, la compré")) return; guardar("movimientos", { tipo: "gasto", monto: m.precio, categoria: "Meta cumplida", bolsillo: "meta", nota: m.nombre, compraMeta: m.id, fecha: Date.now() }); guardar("metas", { ...m, comprada: true }); toast(`🎉 ¡Cumpliste tu meta: ${m.nombre}!`, VERDE); confeti(); }));
     if (!m.comprada) acciones.append(boton("Editar", () => abrirObjeto("metas", m)));
     if (!m.comprada) acciones.append(boton("Eliminar", async () => {
       const ok = await modalConfirmar(
@@ -1940,16 +1955,20 @@ $("fDeuda").onsubmit = e => {
   $("dFecha").value = "";
 };
 
+let guardandoMeta = false;
 $("fMeta").onsubmit = async e => {
   e.preventDefault();
   const nombre = $("mNombre").value.trim(), precio = leerMonto($("mPrecio"));
   if (!nombre || !(precio > 0)) return modalAviso("Escribe el nombre y cuánto cuesta la meta.", "Faltan datos");
   const color = COLORES_METAS[datos.metas.length % COLORES_METAS.length];
   const plazo = $("mPlazo").value, peso = Number($("mPeso").value);
+  if (guardandoMeta) return;
+  guardandoMeta = true;
   const foto = await reducirFoto($("mFoto").files[0]);
   $("mFoto").value = "";
   $("mFoto").closest("label").querySelector("img")?.remove();
   guardar("metas", { foto, nombre, precio, plazo, peso, comprada: false, color });
+  guardandoMeta = false;
   toast(`🎯 Meta añadida: ${nombre}`);
   $("fMeta").closest("details").open = false;
   $("mNombre").value = ""; $("mPrecio").value = "";
@@ -1957,10 +1976,13 @@ $("fMeta").onsubmit = async e => {
 
 $("fRep").onsubmit = e => {
   e.preventDefault();
-  const p = { nec: Number($("pNec").value), gus: Number($("pGus").value), aho: Number($("pAho").value) };
+  const p = leerReparto();
   if (p.nec + p.gus + p.aho !== 100) return modalAviso("Los tres porcentajes deben sumar exactamente 100%.", "Revisa el reparto");
+  const { cambio } = nuevoReparto(p);
+  const movido = Object.values(cambio).reduce((a, v) => a + Math.max(0, v), 0);
   guardarReparto(p);
-  toast("⚙️ Reparto guardado");
+  if (movido) guardar("movimientos", { tipo: "reparto", ...cambio, monto: movido, nota: `${p.nec}% / ${p.gus}% / ${p.aho}%`, fecha: Date.now() });
+  toast(movido ? "Reparto aplicado a tu plata" : "Reparto guardado", VERDE);
 };
 
 $("compra").addEventListener("input", evaluarCompra);
@@ -1975,7 +1997,13 @@ $("fEdit").onsubmit = e => {
   if (m.tipo === "gasto") Object.assign(m, { categoria: $("eCat").value, bolsillo: $("eBol").value });
   else {
     m.fuente = $("eFuente").value;
-    if (monto !== editando.monto) {
+    if (monto !== editando.monto && editando.plan) {
+      // Un ingreso con plan conserva las proporciones que se eligieron
+      const f = monto / editando.monto, parte = v => Math.round(v * f);
+      m.nec = parte(editando.nec); m.gus = parte(editando.gus);
+      m.porMeta = Object.fromEntries(Object.entries(editando.porMeta || {}).map(([id, v]) => [id, parte(v)]));
+      m.libre = monto - m.nec - m.gus - Object.values(m.porMeta).reduce((a, v) => a + v, 0);
+    } else if (monto !== editando.monto) {
       // Se vuelve a repartir sin contar el valor anterior
       const todos = datos.movimientos;
       datos.movimientos = todos.filter(x => x.id !== m.id);
@@ -2157,10 +2185,12 @@ function descontarPendiente(deudaId, monto) {
   guardarAjustes({ ...datos.ajustes, pendientes });
 }
 
-function yaPague(x) {
+async function yaPague(x) {
   const d = datos.deudas.find(y => y.id === x.deudaId);
   if (!d) return;
   const monto = Math.min(x.monto, pendiente(d)), saldada = monto >= pendiente(d);
+  const hay = resumen().nec;
+  if (monto > hay && !await modalConfirmar(`En necesidades solo tienes ${pesos(hay)}. ¿Registrar el pago de todas formas?`, "Saldo insuficiente", "Registrar igual", true)) return;
   guardarAjustes({ ...datos.ajustes, pendientes: listaPend().filter(y => y.k !== x.k) });
   guardar("movimientos", { tipo: "gasto", monto, categoria: "Deuda", bolsillo: "nec", nota: d.nombre, deudaId: d.id, fecha: Date.now() });
   if (saldada) guardar("deudas", { ...d, pagada: true });
@@ -2228,13 +2258,14 @@ function confirmarPlan() {
   if (plan.paso !== 3) return;
   const x = armarPlan(), fuente = $("planFuente").value;
   if (!(x.monto > 0) || x.gus < 0) return;
+  const idPlan = Date.now();
   const nuevos = x.filas.filter(f => f.deudaId && f.monto > 0)
-    .map((f, i) => ({ k: `${Date.now()}-${i}`, deudaId: f.deudaId, nombre: f.nombre, monto: f.monto }));
+    .map((f, i) => ({ k: `${idPlan}-${i}`, deudaId: f.deudaId, nombre: f.nombre, monto: f.monto }));
   plan = { paso: 1, enfoque: plan.enfoque, cambios: {}, fuera: new Set() };
   $("planMonto").value = "";
   if (nuevos.length) guardarAjustes({ ...datos.ajustes, pendientes: [...listaPend(), ...nuevos] });
   // La plata de las deudas se guarda en necesidades hasta que se pague
-  guardar("movimientos", { tipo: "ingreso", monto: x.monto, fuente, nota: "Con plan", nec: x.nec + x.deuda, gus: x.gus, porMeta: x.porMeta, libre: x.libre, fecha: Date.now() });
+  guardar("movimientos", { tipo: "ingreso", monto: x.monto, fuente, nota: "Con plan", nec: x.nec + x.deuda, gus: x.gus, porMeta: x.porMeta, libre: x.libre, plan: idPlan, fecha: idPlan });
   pintarPlan();
   scrollTo(0, 0);
   toast("Plan confirmado", VERDE);
@@ -2262,6 +2293,32 @@ $("verPlan").onclick = () => {
   plan.cambios = {}; plan.fuera = new Set();
   document.querySelector("nav [data-v=plan]").click();
   irPaso(2);
+};
+
+/* ---------- Reparto aplicado a la plata actual ---------- */
+// La parte de ahorro queda como ahorro libre; las metas y los pagos apartados no se tocan
+function nuevoReparto(p) {
+  const r = resumen();
+  const apartados = datos.deudas.reduce((a, d) => a + Math.min(apartado(d.id), pendiente(d)), 0);
+  const reservado = Math.min(Math.max(0, r.nec), apartados);
+  const base = Math.max(0, r.nec + r.gus + r.libre - reservado);
+  const nec = Math.round(base * p.nec / 100);
+  const gus = Math.min(base - nec, Math.round(base * p.gus / 100));
+  const libre = base - nec - gus;
+  return { base, queda: { nec: nec + reservado, gus, libre }, cambio: { nec: nec + reservado - r.nec, gus: gus - r.gus, libre: libre - r.libre } };
+}
+const leerReparto = () => ({ nec: Number($("pNec").value), gus: Number($("pGus").value), aho: Number($("pAho").value) });
+function verReparto() {
+  const p = leerReparto(), suma = p.nec + p.gus + p.aho, v = $("vistaRep");
+  v.className = suma === 100 ? "gris" : "rojo";
+  if (suma !== 100) { v.textContent = `Suman ${suma}%. Deben sumar 100%.`; return; }
+  const x = nuevoReparto(p);
+  v.textContent = x.base ? `Tu plata quedaría así: necesidades ${pesos(x.queda.nec)}, gustos ${pesos(x.queda.gus)}, ahorro libre ${pesos(x.queda.libre)}.` : "Aún no tienes plata para repartir.";
+}
+$("fRep").addEventListener("input", verReparto);
+for (const b of $("moldes").children) b.onclick = () => {
+  [$("pNec").value, $("pGus").value, $("pAho").value] = b.dataset.m.split(",");
+  verReparto();
 };
 
 /* ---------- Navegación ---------- */
@@ -2378,6 +2435,8 @@ async function modoFirebase() {
   const correo = () => $("usuario").value.trim().toLowerCase() + "@dinero-f6d36.firebaseapp.com";
   const errores = {
     "auth/invalid-credential": "Nombre o contraseña incorrectos. Si es tu primera vez, toca \"Crear cuenta nueva\".",
+    "auth/invalid-email": "Ese nombre de usuario no sirve. Usa letras y números, sin puntos al inicio o al final.",
+    "auth/network-request-failed": "No hay conexión a internet. Revísala e intenta otra vez.",
     "auth/email-already-in-use": "Ese usuario ya existe. Si es tuyo, toca \"Entrar\"; si no, elige otro nombre."
   };
   const falloAcceso = e => errores[e.code] ? modalAviso(errores[e.code], "Acceso") : fallo(e);
