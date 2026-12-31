@@ -671,6 +671,25 @@
   .resumen-hist{grid-template-columns:1fr}
   .resumen-hist>div{display:flex;justify-content:space-between;align-items:center;gap:10px}
   .resumen-hist b{white-space:nowrap}
+  .cal-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .cal-cab h2{margin:0;text-align:center}
+  #calendario .cal-cab button{width:44px;min-height:44px;padding:0;font-size:1.4rem;margin:0}
+  .cal-sem,.cal-dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+  .cal-sem{font-size:.68rem;color:var(--m);text-align:center;margin:10px 0 6px}
+  #calDias button{all:unset;box-sizing:border-box;cursor:pointer;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;font-size:.86rem;font-weight:700;color:#fff;background:rgba(255,255,255,.04);border:1px solid transparent;transition:transform .15s,background .2s}
+  #calDias button:active{transform:scale(.92)}
+  #calDias button:focus-visible{outline:2px solid #fff}
+  #calDias button.hoy{border-color:var(--marca)}
+  #calDias button[aria-pressed=true]{background:var(--marca)}
+  .puntos{display:flex;gap:3px;height:6px}
+  .puntos i,.cal-ley i{width:6px;height:6px;border-radius:50%;display:inline-block}
+  i.in{background:#2ee67a} i.out{background:#ff4d6d} i.pag{background:#fbbf24}
+  #calDias [aria-pressed=true] i{box-shadow:0 0 0 1px #fff}
+  .cal-ley{font-size:.72rem;color:var(--m);text-align:center;margin:10px 0}
+  .cal-ley i{margin:0 5px 0 10px}
+  #calDetalle{border-top:1px solid rgba(255,255,255,.08);padding-top:12px}
+  #calDetalle h3{margin:0 0 6px}
+  body.oculto :is(#cDato,#calDetalle p b){filter:blur(9px)}
 </style>
 </head>
 <body>
@@ -833,6 +852,23 @@
     </div>
 
     <div class="vista" id="v-historial">
+    <section id="calendario">
+      <div class="cal-cab">
+        <button type="button" class="sec" id="calAntes" aria-label="Mes anterior">‹</button>
+        <h2 id="calTitulo"></h2>
+        <button type="button" class="sec" id="calDespues" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="resumen-hist">
+        <div><small>Entró en el mes</small><b id="cIn" class="verde"></b></div>
+        <div><small>Salió en el mes</small><b id="cOut" class="rojo"></b></div>
+        <div><small>Balance del mes</small><b id="cBal"></b></div>
+      </div>
+      <p id="cDato" class="gris"></p>
+      <div class="cal-sem" aria-hidden="true"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>
+      <div class="cal-dias" id="calDias"></div>
+      <p class="cal-ley"><i class="in"></i>Entró <i class="out"></i>Salió <i class="pag"></i>Pago que vence</p>
+      <div id="calDetalle" aria-live="polite"></div>
+    </section>
     <section>
       <h2>En qué se va la plata este mes</h2>
       <div class="dona" id="dona"><div><small>Gastado</small><strong id="donaTotal"></strong></div></div>
@@ -1760,6 +1796,95 @@ function pintarHistorial() {
   if (!filtrados.length) $("historial").append(vacio("grafica", "No hay movimientos con ese filtro."));
 }
 
+/* ---------- Calendario ---------- */
+const claveDia = f => new Date(f).toLocaleDateString("en-CA");
+let calMes = claveDia(Date.now()).slice(0, 7), calSel = claveDia(Date.now());
+
+// Fechas en las que hay que pagar algo (los créditos, una por cada cuota que falta)
+function vencimientos() {
+  const v = {};
+  for (const d of datos.deudas) {
+    if (d.pagada || !d.fechaPago) continue;
+    let extra = 0;
+    for (let i = 0; i < 120 && extra < pendiente(d); i++) {
+      const monto = exigible(d, extra);
+      (v[proxima(d, extra)] ||= []).push({ nombre: d.nombre, monto });
+      if (!(monto > 0)) break;
+      extra += monto;
+    }
+  }
+  return v;
+}
+
+const sumar = (lista, tipo) => lista.filter(m => m.tipo === tipo).reduce((a, m) => a + m.monto, 0);
+
+function pintarCalendario() {
+  const [a, mes] = calMes.split("-").map(Number);
+  const nombre = new Date(a, mes - 1, 1).toLocaleDateString("es-CO", { month: "long", year: "numeric" });
+  $("calTitulo").textContent = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+
+  const porDia = {};
+  for (const m of [...datos.movimientos].sort((x, y) => y.fecha - x.fecha)) (porDia[claveDia(m.fecha)] ||= []).push(m);
+  const delMes = Object.keys(porDia).filter(k => k.startsWith(calMes)).flatMap(k => porDia[k]);
+  const entro = sumar(delMes, "ingreso"), salio = sumar(delMes, "gasto");
+  $("cIn").textContent = pesos(entro);
+  $("cOut").textContent = pesos(salio);
+  $("cBal").textContent = pesos(entro - salio);
+
+  const cat = {};
+  for (const m of delMes) if (m.tipo === "gasto") cat[m.categoria || "Gasto"] = (cat[m.categoria || "Gasto"] || 0) + m.monto;
+  const mayor = Object.entries(cat).sort((x, y) => y[1] - x[1])[0];
+  $("cDato").textContent = mayor ? `En lo que más se fue: ${mayor[0]} (${pesos(mayor[1])}).` : "Sin gastos en este mes.";
+
+  const vence = vencimientos(), hoy = claveDia(Date.now());
+  const casillas = [];
+  for (let i = (new Date(a, mes - 1, 1).getDay() + 6) % 7; i > 0; i--) casillas.push(el("span"));
+  for (let d = 1; d <= new Date(a, mes, 0).getDate(); d++) {
+    const k = `${calMes}-${String(d).padStart(2, "0")}`, movs = porDia[k] || [];
+    const b = el("button", "", k === hoy ? "hoy" : ""), puntos = el("span", "", "puntos"), hay = [];
+    b.type = "button";
+    if (movs.some(m => m.tipo === "ingreso")) { puntos.append(el("i", "", "in")); hay.push("con ingresos"); }
+    if (movs.some(m => m.tipo === "gasto")) { puntos.append(el("i", "", "out")); hay.push("con gastos"); }
+    if (vence[k]) { puntos.append(el("i", "", "pag")); hay.push("pago que vence"); }
+    b.append(el("span", String(d)), puntos);
+    b.setAttribute("aria-label", [`Día ${d}`, ...hay].join(", "));
+    b.setAttribute("aria-pressed", k === calSel);
+    b.onclick = () => { calSel = k; pintarCalendario(); $("calDetalle").scrollIntoView({ behavior: "smooth", block: "nearest" }); };
+    casillas.push(b);
+  }
+  $("calDias").replaceChildren(...casillas);
+  pintarDia(porDia[calSel] || [], vence[calSel] || []);
+}
+
+function pintarDia(movs, pagos) {
+  const caja = $("calDetalle");
+  if (!calSel.startsWith(calMes)) return caja.replaceChildren(el("p", "Toca un día para ver su resumen.", "gris"));
+  const [a, mes, dia] = calSel.split("-").map(Number);
+  const titulo = new Date(a, mes - 1, dia).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
+  const hijos = [el("h3", titulo.charAt(0).toUpperCase() + titulo.slice(1))];
+  const linea = (texto, valor, clase) => { const p = el("p", texto + " "); p.append(el("b", valor, clase)); return p; };
+  const entro = sumar(movs, "ingreso"), salio = sumar(movs, "gasto");
+  if (entro) hijos.push(linea("Entró:", pesos(entro), "verde"));
+  if (salio) hijos.push(linea("Salió:", pesos(salio), "rojo"));
+  for (const p of pagos) hijos.push(linea(`Vence el pago de ${p.nombre}:`, pesos(p.monto), ""));
+  if (movs.length) {
+    const lista = el("ul");
+    lista.append(...movs.map(m => crearItemMov(m, true)));
+    hijos.push(lista);
+  } else hijos.push(el("p", calSel > claveDia(Date.now()) ? "Ese día todavía no llega." : "No registraste nada este día.", "gris"));
+  caja.replaceChildren(...hijos);
+}
+
+function moverMes(n) {
+  const [a, m] = calMes.split("-").map(Number);
+  calMes = claveDia(new Date(a, m - 1 + n, 1)).slice(0, 7);
+  const hoy = claveDia(Date.now());
+  calSel = hoy.startsWith(calMes) ? hoy : "";
+  pintarCalendario();
+}
+$("calAntes").onclick = () => moverMes(-1);
+$("calDespues").onclick = () => moverMes(1);
+
 function pintarDeudas() {
   const totalPendiente = datos.deudas.filter(d => !d.pagada).reduce((s, d) => s + pendiente(d), 0);
   $("sDeudas").textContent = pesos(totalPendiente);
@@ -1859,6 +1984,7 @@ function pintar() {
 
   pintarDeudas();
   pintarAnalisis();
+  pintarCalendario();
   pintarExtras();
   pintarAlerta();
   pintarPlan();
